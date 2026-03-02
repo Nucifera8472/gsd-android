@@ -33,11 +33,18 @@ val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 @Composable
 fun FeedScreen(viewModel: FeedViewModel = koinViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    FeedContent(uiState = uiState, onItemClick = viewModel::onItemClick)
+    FeedContent(uiState = uiState, onAction = viewModel::handleAction)
 }
 ```
 
-**Never pass ViewModel into child Composables.** Pass state and lambdas instead.
+**Every composable takes a single `onAction` callback** — not individual lambdas per event. This keeps APIs stable as actions are added.
+
+```kotlin
+@Composable
+fun FeedContent(uiState: FeedUiState, onAction: (FeedAction) -> Unit) { ... }
+```
+
+**Never pass ViewModel into child Composables.** Pass state and the `onAction` lambda instead.
 
 ## Performance
 

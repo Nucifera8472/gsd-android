@@ -1,4 +1,4 @@
-# Android Architecture (MVVM + Clean)
+# Android Architecture (MVI-style MVVM)
 
 ## Layer Responsibilities
 
@@ -10,6 +10,35 @@ Data Layer        — Repositories + Data Sources (Room, Retrofit/Ktor, DataStor
 
 **UI layer never touches data sources directly.** Always go through Repository.
 
+## Action Pattern
+
+UI actions flow **up** as a sealed interface; the ViewModel exposes a single `handleAction()` entry point. This avoids wide composable APIs and makes all user interactions traceable.
+
+```kotlin
+sealed interface FeedAction {
+    data class ItemClicked(val id: String) : FeedAction
+    data object Refresh : FeedAction
+}
+```
+
+Reusable composables define their own action type; screens wrap child actions into the screen-level type:
+
+```kotlin
+sealed interface PostCardAction {
+    data class Like(val id: String) : PostCardAction
+    data class Share(val id: String) : PostCardAction
+}
+
+sealed interface FeedAction {
+    // wraps reusable child action
+    data class Card(val action: PostCardAction) : FeedAction
+    data object Refresh : FeedAction
+}
+
+// in the screen composable:
+PostCard(onAction = { onAction(FeedAction.Card(it)) })
+```
+
 ## ViewModel Pattern
 
 ```kotlin
@@ -17,21 +46,23 @@ class FeedViewModel(
     private val repository: FeedRepository
 ) : ViewModel() {
 
-    // Single source of truth for UI state
+    // Single source of truth — flows DOWN to UI
     private val _uiState = MutableStateFlow<FeedUiState>(FeedUiState.Loading)
     val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 
-    // One-shot events (navigation, toasts)
+    // One-shot effects (navigation, toasts) — flow DOWN to UI
     private val _events = MutableSharedFlow<FeedEvent>()
     val events: SharedFlow<FeedEvent> = _events.asSharedFlow()
 
-    init {
-        loadFeed()
-    }
+    init { loadFeed() }
 
-    fun onItemClick(item: FeedItem) {
-        viewModelScope.launch {
-            _events.emit(FeedEvent.NavigateToDetail(item.id))
+    // Single entry point — actions flow UP from UI
+    fun handleAction(action: FeedAction) {
+        when (action) {
+            is FeedAction.ItemClicked -> viewModelScope.launch {
+                _events.emit(FeedEvent.NavigateToDetail(action.id))
+            }
+            FeedAction.Refresh -> loadFeed()
         }
     }
 
