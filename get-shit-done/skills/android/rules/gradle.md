@@ -29,6 +29,8 @@ compose-ui = { group = "androidx.compose.ui", name = "ui" }
 compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 compose-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 compose-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+# LifecycleResumeEffect and collectAsStateWithLifecycle — version controlled by Compose BOM
+lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose" }
 # Koin — use BOM so individual artifacts omit version.ref
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin-bom" }
 koin-android = { module = "io.insert-koin:koin-android" }
@@ -118,6 +120,7 @@ dependencies {
     implementation(libs.compose.material3)
     debugImplementation(libs.compose.tooling)
     implementation(libs.compose.tooling.preview)
+    implementation(libs.lifecycle.runtime.compose)  // LifecycleResumeEffect, collectAsStateWithLifecycle
 
     // Koin DI (BOM — no plugin or annotation processor needed)
     implementation(platform(libs.koin.bom))

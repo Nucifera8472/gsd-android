@@ -128,7 +128,17 @@ LaunchedEffect(uiState) {
 }
 ```
 
-**Never use `LaunchedEffect` for data fetching.** Fetch in ViewModel `init {}` or on user events.
+**`LifecycleResumeEffect`** — for actions that should re-run every time the screen is resumed (initial entry AND return from back stack). Use this to trigger ViewModel refresh when returning from a detail screen:
+```kotlin
+LifecycleResumeEffect(Unit) {
+    viewModel.handleAction(OverviewAction.Refresh)
+    onPauseOrDispose { }
+}
+```
+
+> Prefer `LifecycleResumeEffect` over `LaunchedEffect(Unit)` when the intent is "run on every resume". `LaunchedEffect(Unit)` has the same re-run behaviour in Navigation 3 (composables re-enter composition on back navigation) but its semantics are misleading and fragile.
+
+**Never use `LaunchedEffect` for initial data fetching.** Trigger loading from ViewModel `init {}` or via `LifecycleResumeEffect` for screens that also need refresh-on-return.
 
 ## Modifiers
 

@@ -41,14 +41,25 @@ PostCard(onAction = { onAction(FeedAction.Card(it)) })
 
 ## ViewModel Pattern
 
+When a screen has a single data source, a simple `MutableStateFlow` is fine. When multiple independent state pieces exist (items + loading/refreshing indicator + error), derive `uiState` via `combine` to avoid manually preserving fields across state updates:
+
 ```kotlin
 class FeedViewModel(
     private val repository: FeedRepository
 ) : ViewModel() {
 
-    // Single source of truth — flows DOWN to UI
-    private val _uiState = MutableStateFlow<FeedUiState>(FeedUiState.Loading)
-    val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
+    private val _items = MutableStateFlow<List<FeedItem>>(emptyList())
+    private val _isRefreshing = MutableStateFlow(false)
+    private val _error = MutableStateFlow<String?>(null)
+
+    // Derived from multiple sources — always consistent, no manual field preservation
+    val uiState: StateFlow<FeedUiState> = combine(_items, _isRefreshing, _error) { items, refreshing, error ->
+        when {
+            error != null -> FeedUiState.Error(error)
+            items.isEmpty() -> FeedUiState.Loading
+            else -> FeedUiState.Success(items.toImmutableList(), refreshing)
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), FeedUiState.Loading)
 
     // One-shot effects (navigation, toasts) — flow DOWN to UI
     private val _events = MutableSharedFlow<FeedEvent>()
@@ -68,13 +79,17 @@ class FeedViewModel(
 
     private fun loadFeed() {
         viewModelScope.launch {
+            _isRefreshing.value = true
             repository.getFeed()
-                .catch { e -> _uiState.value = FeedUiState.Error(e.message ?: "Unknown error") }
-                .collect { items -> _uiState.value = FeedUiState.Success(items) }
+                .onSuccess { _items.value = it }
+                .onFailure { _error.value = it.message }
+            _isRefreshing.value = false
         }
     }
 }
 ```
+
+> `SharingStarted.WhileSubscribed(5000)` keeps the upstream flows alive for 5 seconds after the last subscriber disappears (e.g. during rotation), preventing a reload on configuration change.
 
 ## UiState Design
 
