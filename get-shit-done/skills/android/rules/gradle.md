@@ -20,6 +20,7 @@ serialization = "1.10.0"
 kotlinx-collections = "0.4.0"
 datastore = "1.2.0"
 coil = "3.3.0"
+navigation3 = "1.1.0-alpha05"
 ktor = "3.4.0"               # CMP alternative to Retrofit
 
 [libraries]
@@ -51,6 +52,9 @@ datastore-preferences = { group = "androidx.datastore", name = "datastore-prefer
 kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinx-collections" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
+# Navigation 3 (alpha) — replaces NavHost with NavDisplay + serializable destinations
+navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }
+navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3" }
 # CMP HTTP alternative (swap retrofit + okhttp for these):
 ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
@@ -128,6 +132,10 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx)
     implementation(libs.serialization.json)
+
+    // Navigation 3 (alpha — NavDisplay + serializable destinations)
+    implementation(libs.navigation3.runtime)
+    implementation(libs.navigation3.ui)
 
     // Image loading (Coil 3 — Multiplatform)
     implementation(libs.coil.compose)

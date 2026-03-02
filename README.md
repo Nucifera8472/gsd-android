@@ -114,7 +114,7 @@ GSD verifies phases with unit tests, not emulator runs:
 | DI | Koin 4.x via BOM |
 | JSON | kotlinx-serialization |
 | HTTP | Retrofit 3 + OkHttp BOM + `converter-kotlinx-serialization` |
-| Navigation | Voyager |
+| Navigation | Navigation 3 (`androidx.navigation3`) |
 | Images | Coil 3 (`coil-compose` + `coil-network-okhttp`) |
 | Compose stability | `ImmutableList`/`ImmutableSet` + `@Immutable`/`@Stable` |
 
