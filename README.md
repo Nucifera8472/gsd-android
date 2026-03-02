@@ -1,181 +1,40 @@
-<div align="center">
+# GSD for Android
 
-# GET SHIT DONE
+**A fork of [get-shit-done](https://github.com/glittercowboy/get-shit-done) adapted for Android / Kotlin / Jetpack Compose development.**
 
-**A light-weight and powerful meta-prompting, context engineering and spec-driven development system for Claude Code, OpenCode, Gemini CLI, and Codex.**
+GSD is a meta-prompting, context engineering, and spec-driven development system for Claude Code. It solves context rot — the quality degradation that happens as Claude fills its context window.
 
-**Solves context rot — the quality degradation that happens as Claude fills its context window.**
+This fork replaces web/JS-centric defaults with Android-first patterns: Kotlin code examples, Gradle verification commands, Compose architecture, and a bundled Android skill covering conventions for Kotlin, Compose, MVVM, testing, and Gradle.
 
-[![npm version](https://img.shields.io/npm/v/get-shit-done-cc?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/get-shit-done-cc)
-[![npm downloads](https://img.shields.io/npm/dm/get-shit-done-cc?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/get-shit-done-cc)
-[![Tests](https://img.shields.io/github/actions/workflow/status/glittercowboy/get-shit-done/test.yml?branch=main&style=for-the-badge&logo=github&label=Tests)](https://github.com/glittercowboy/get-shit-done/actions/workflows/test.yml)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/gsd)
-[![X (Twitter)](https://img.shields.io/badge/X-@gsd__foundation-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/gsd_foundation)
-[![$GSD Token](https://img.shields.io/badge/$GSD-Dexscreener-1C1C1C?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIgZmlsbD0iIzAwRkYwMCIvPjwvc3ZnPg==&logoColor=00FF00)](https://dexscreener.com/solana/dwudwjvan7bzkw9zwlbyv6kspdlvhwzrqy6ebk8xzxkv)
-[![GitHub stars](https://img.shields.io/github/stars/glittercowboy/get-shit-done?style=for-the-badge&logo=github&color=181717)](https://github.com/glittercowboy/get-shit-done)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
-
-<br>
-
-```bash
-npx get-shit-done-cc@latest
-```
-
-**Works on Mac, Windows, and Linux.**
-
-<br>
-
-![GSD Install](assets/terminal.svg)
-
-<br>
-
-*"If you know clearly what you want, this WILL build it for you. No bs."*
-
-*"I've done SpecKit, OpenSpec and Taskmaster — this has produced the best results for me."*
-
-*"By far the most powerful addition to my Claude Code. Nothing over-engineered. Literally just gets shit done."*
-
-<br>
-
-**Trusted by engineers at Amazon, Google, Shopify, and Webflow.**
-
-[Why I Built This](#why-i-built-this) · [How It Works](#how-it-works) · [Commands](#commands) · [Why It Works](#why-it-works) · [User Guide](docs/USER-GUIDE.md)
-
-</div>
+> **Install method:** `install.sh` (bash). No npm/npx required.
 
 ---
 
-## Why I Built This
+## Install
 
-I'm a solo developer. I don't write code — Claude Code does.
-
-Other spec-driven development tools exist; BMAD, Speckit... But they all seem to make things way more complicated than they need to be (sprint ceremonies, story points, stakeholder syncs, retrospectives, Jira workflows) or lack real big picture understanding of what you're building. I'm not a 50-person software company. I don't want to play enterprise theater. I'm just a creative person trying to build great things that work.
-
-So I built GSD. The complexity is in the system, not in your workflow. Behind the scenes: context engineering, XML prompt formatting, subagent orchestration, state management. What you see: a few commands that just work.
-
-The system gives Claude everything it needs to do the work *and* verify it. I trust the workflow. It just does a good job.
-
-That's what this is. No enterprise roleplay bullshit. Just an incredibly effective system for building cool stuff consistently using Claude Code.
-
-— **TÂCHES**
-
----
-
-Vibecoding has a bad reputation. You describe what you want, AI generates code, and you get inconsistent garbage that falls apart at scale.
-
-GSD fixes that. It's the context engineering layer that makes Claude Code reliable. Describe your idea, let the system extract everything it needs to know, and let Claude Code get to work.
-
----
-
-## Who This Is For
-
-People who want to describe what they want and have it built correctly — without pretending they're running a 50-person engineering org.
-
----
-
-## Getting Started
+Clone the repo, then run via **Git Bash** (bundled with Git for Windows):
 
 ```bash
-npx get-shit-done-cc@latest
-```
-
-The installer prompts you to choose:
-1. **Runtime** — Claude Code, OpenCode, Gemini, Codex, or all
-2. **Location** — Global (all projects) or local (current project only)
-
-Verify with:
-- Claude Code / Gemini: `/gsd:help`
-- OpenCode: `/gsd-help`
-- Codex: `$gsd-help`
-
-> [!NOTE]
-> Codex installation uses skills (`skills/gsd-*/SKILL.md`) rather than custom prompts.
-
-### Staying Updated
-
-GSD evolves fast. Update periodically:
-
-```bash
-npx get-shit-done-cc@latest
-```
-
-<details>
-<summary><strong>Non-interactive Install (Docker, CI, Scripts)</strong></summary>
-
-```bash
-# Claude Code
-npx get-shit-done-cc --claude --global   # Install to ~/.claude/
-npx get-shit-done-cc --claude --local    # Install to ./.claude/
-
-# OpenCode (open source, free models)
-npx get-shit-done-cc --opencode --global # Install to ~/.config/opencode/
-
-# Gemini CLI
-npx get-shit-done-cc --gemini --global   # Install to ~/.gemini/
-
-# Codex (skills-first)
-npx get-shit-done-cc --codex --global    # Install to ~/.codex/
-npx get-shit-done-cc --codex --local     # Install to ./.codex/
-
-# All runtimes
-npx get-shit-done-cc --all --global      # Install to all directories
-```
-
-Use `--global` (`-g`) or `--local` (`-l`) to skip the location prompt.
-Use `--claude`, `--opencode`, `--gemini`, `--codex`, or `--all` to skip the runtime prompt.
-
-</details>
-
-<details>
-<summary><strong>Development Installation</strong></summary>
-
-Clone the repository and run the installer locally:
-
-```bash
-git clone https://github.com/glittercowboy/get-shit-done.git
-cd get-shit-done
-node bin/install.js --claude --local
-```
-
-Installs to `./.claude/` for testing modifications before contributing.
-
-</details>
-
-<details>
-<summary><strong>Using install.sh on Windows (no npm/npx required)</strong></summary>
-
-`install.sh` is a pure-bash alternative to the npx installer. On Windows, run it via **Git Bash** (bundled with Git for Windows) or **WSL**.
-
-**Git Bash**
-
-```bash
-# Open Git Bash, navigate to the repo, then:
-./install.sh              # global → C:\Users\<you>\.claude
-./install.sh --local      # local  → .\.claude in current directory
+./install.sh              # global → ~/.claude/
+./install.sh --local      # local  → ./.claude/ in current directory
 ./install.sh --uninstall  # remove GSD files
 ```
 
-Git Bash maps `$HOME` to your Windows user folder (`C:\Users\<you>`), so `~/.claude` resolves correctly.
-
-**WSL (Windows Subsystem for Linux)**
+From WSL, use `--dir` to target the Windows-side `.claude` folder:
 
 ```bash
-# Inside a WSL terminal:
-bash install.sh --global
-# or, to install into your Windows .claude directory explicitly:
 bash install.sh --dir "/mnt/c/Users/<you>/.claude"
 ```
 
-Use `--dir` when you need to target the Windows-side `.claude` folder from WSL.
+Verify:
 
-**Verify installation**
-
-Start Claude Code and run:
 ```
 /gsd:help
 ```
 
-</details>
+### Staying Updated
+
+Pull the repo and re-run `install.sh`.
 
 ### Recommended: Skip Permissions Mode
 
@@ -213,13 +72,51 @@ If you prefer not to use that flag, add this to your project's `.claude/settings
       "Bash(git status:*)",
       "Bash(git log:*)",
       "Bash(git diff:*)",
-      "Bash(git tag:*)"
+      "Bash(git tag:*)",
+      "Bash(./gradlew:*)"
     ]
   }
 }
 ```
 
 </details>
+
+---
+
+## Android Additions
+
+### Android Skill
+
+Installed to `.claude/skills/android/` when `/gsd:new-project` detects an Android project (`settings.gradle.kts`, etc.). Contains:
+
+| File | Contents |
+|------|----------|
+| `rules/kotlin.md` | Kotlin idioms, coroutines, nullability |
+| `rules/compose.md` | Compose patterns, state hoisting, navigation, performance |
+| `rules/architecture.md` | MVVM, UiState sealed interface, Repository, Koin |
+| `rules/testing.md` | JUnit, MockK, Turbine, Paparazzi, MainDispatcherRule |
+| `rules/gradle.md` | Version catalog, build.gradle.kts template, common commands |
+
+### Verification
+
+GSD verifies phases with unit tests, not emulator runs:
+
+```bash
+./gradlew compileDebugKotlin   # fast compile check
+./gradlew testDebugUnitTest    # unit test suite
+./gradlew lintDebug            # lint
+```
+
+### Library Defaults
+
+| Purpose | Library |
+|---------|---------|
+| DI | Koin 4.x via BOM |
+| JSON | kotlinx-serialization |
+| HTTP | Retrofit 3 + OkHttp BOM + `converter-kotlinx-serialization` |
+| Navigation | Voyager |
+| Images | Coil 3 (`coil-compose` + `coil-network-okhttp`) |
+| Compose stability | `ImmutableList`/`ImmutableSet` + `@Immutable`/`@Stable` |
 
 ---
 
@@ -233,14 +130,10 @@ If you prefer not to use that flag, add this to your project's `.claude/settings
 /gsd:new-project
 ```
 
-One command, one flow. The system:
-
-1. **Questions** — Asks until it understands your idea completely (goals, constraints, tech preferences, edge cases)
-2. **Research** — Spawns parallel agents to investigate the domain (optional but recommended)
+1. **Questions** — Asks until it understands your idea (goals, constraints, tech preferences)
+2. **Research** — Spawns parallel agents to investigate the domain (optional)
 3. **Requirements** — Extracts what's v1, v2, and out of scope
 4. **Roadmap** — Creates phases mapped to requirements
-
-You approve the roadmap. Now you're ready to build.
 
 **Creates:** `PROJECT.md`, `REQUIREMENTS.md`, `ROADMAP.md`, `STATE.md`, `.planning/research/`
 
@@ -259,16 +152,16 @@ Your roadmap has a sentence or two per phase. That's not enough context to build
 The system analyzes the phase and identifies gray areas based on what's being built:
 
 - **Visual features** → Layout, density, interactions, empty states
-- **APIs/CLIs** → Response format, flags, error handling, verbosity
+- **APIs/data layers** → Response format, error handling, caching strategy
 - **Content systems** → Structure, tone, depth, flow
 - **Organization tasks** → Grouping criteria, naming, duplicates, exceptions
 
 For each area you select, it asks until you're satisfied. The output — `CONTEXT.md` — feeds directly into the next two steps:
 
-1. **Researcher reads it** — Knows what patterns to investigate ("user wants card layout" → research card component libraries)
-2. **Planner reads it** — Knows what decisions are locked ("infinite scroll decided" → plan includes scroll handling)
+1. **Researcher reads it** — Knows what patterns to investigate
+2. **Planner reads it** — Knows what decisions are locked in
 
-The deeper you go here, the more the system builds what you actually want. Skip it and you get reasonable defaults. Use it and you get *your* vision.
+The deeper you go here, the more the system builds what you actually want. Skip it and you get reasonable defaults.
 
 **Creates:** `{phase_num}-CONTEXT.md`
 
@@ -320,8 +213,8 @@ Plans are grouped into "waves" based on dependencies. Within each wave, plans ru
 │  ┌─────────┐ ┌─────────┐    ┌─────────┐ ┌─────────┐    ┌─────────┐ │
 │  │ Plan 01 │ │ Plan 02 │ →  │ Plan 03 │ │ Plan 04 │ →  │ Plan 05 │ │
 │  │         │ │         │    │         │ │         │    │         │ │
-│  │ User    │ │ Product │    │ Orders  │ │ Cart    │    │ Checkout│ │
-│  │ Model   │ │ Model   │    │ API     │ │ API     │    │ UI      │ │
+│  │  Data   │ │  Domain │    │   UI    │ │   VM    │    │  Tests  │ │
+│  │  Layer  │ │  Models │    │ Screen  │ │  State  │    │         │ │
 │  └─────────┘ └─────────┘    └─────────┘ └─────────┘    └─────────┘ │
 │       │           │              ↑           ↑              ↑       │
 │       └───────────┴──────────────┴───────────┘              │       │
@@ -337,7 +230,7 @@ Plans are grouped into "waves" based on dependencies. Within each wave, plans ru
 - Dependent plans → Later wave → Wait for dependencies
 - File conflicts → Sequential plans or same plan
 
-This is why "vertical slices" (Plan 01: User feature end-to-end) parallelize better than "horizontal layers" (Plan 01: All models, Plan 02: All APIs).
+This is why "vertical slices" (Plan 01: Repository + ViewModel + Screen end-to-end) parallelize better than "horizontal layers" (Plan 01: All repositories, Plan 02: All ViewModels).
 
 **Creates:** `{phase_num}-{N}-SUMMARY.md`, `{phase_num}-VERIFICATION.md`
 
@@ -349,18 +242,7 @@ This is why "vertical slices" (Plan 01: User feature end-to-end) parallelize bet
 /gsd:verify-work 1
 ```
 
-**This is where you confirm it actually works.**
-
-Automated verification checks that code exists and tests pass. But does the feature *work* the way you expected? This is your chance to use it.
-
-The system:
-
-1. **Extracts testable deliverables** — What you should be able to do now
-2. **Walks you through one at a time** — "Can you log in with email?" Yes/no, or describe what's wrong
-3. **Diagnoses failures automatically** — Spawns debug agents to find root causes
-4. **Creates verified fix plans** — Ready for immediate re-execution
-
-If everything passes, you move on. If something's broken, you don't manually debug — you just run `/gsd:execute-phase` again with the fix plans it created.
+Walks you through testable deliverables one at a time. Spawns debug agents on failure and creates fix plans ready for re-execution.
 
 **Creates:** `{phase_num}-UAT.md`, fix plans if issues found
 
@@ -417,9 +299,7 @@ Use for: bug fixes, small features, config changes, one-off tasks.
 
 ### Context Engineering
 
-Claude Code is incredibly powerful *if* you give it the context it needs. Most people don't.
-
-GSD handles it for you:
+Claude Code is incredibly powerful *if* you give it the context it needs. GSD handles it for you:
 
 | File | What it does |
 |------|--------------|
@@ -440,15 +320,15 @@ Every plan is structured XML optimized for Claude:
 
 ```xml
 <task type="auto">
-  <name>Create login endpoint</name>
-  <files>src/app/api/auth/login/route.ts</files>
+  <name>Create feed repository</name>
+  <files>data/FeedRepository.kt, data/FeedRepositoryImpl.kt</files>
   <action>
-    Use jose for JWT (not jsonwebtoken - CommonJS issues).
-    Validate credentials against users table.
-    Return httpOnly cookie on success.
+    Implement FeedRepository interface with Retrofit call.
+    Use kotlinx-serialization for JSON. Map to domain models.
+    Expose Flow<List<FeedItem>> from cache, refresh from network.
   </action>
-  <verify>curl -X POST localhost:3000/api/auth/login returns 200 + Set-Cookie</verify>
-  <done>Valid credentials return cookie, invalid return 401</done>
+  <verify>./gradlew testDebugUnitTest --tests="*FeedRepositoryTest"</verify>
+  <done>Repository returns cached items immediately, fetches fresh data in background</done>
 </task>
 ```
 
@@ -474,10 +354,10 @@ The orchestrator never does heavy lifting. It spawns agents, waits, integrates r
 Each task gets its own commit immediately after completion:
 
 ```bash
-abc123f docs(08-02): complete user registration plan
-def456g feat(08-02): add email confirmation flow
-hij789k feat(08-02): implement password hashing
-lmn012o feat(08-02): create registration endpoint
+abc123f feat(03-02): implement FeedRepository with caching
+def456g feat(03-02): add FeedViewModel with UiState
+hij789k feat(03-02): build FeedScreen composable
+lmn012o test(03-02): add FeedRepository unit tests
 ```
 
 > [!NOTE]
@@ -505,8 +385,8 @@ You're never locked in. The system adapts.
 | `/gsd:new-project [--auto]` | Full initialization: questions → research → requirements → roadmap |
 | `/gsd:discuss-phase [N] [--auto]` | Capture implementation decisions before planning |
 | `/gsd:plan-phase [N] [--auto]` | Research + plan + verify for a phase |
-| `/gsd:execute-phase <N>` | Execute all plans in parallel waves, verify when complete |
-| `/gsd:verify-work [N]` | Manual user acceptance testing ¹ |
+| `/gsd:execute-phase <N>` | Execute all plans in parallel waves |
+| `/gsd:verify-work [N]` | Manual user acceptance testing |
 | `/gsd:audit-milestone` | Verify milestone achieved its definition of done |
 | `/gsd:complete-milestone` | Archive milestone, tag release |
 | `/gsd:new-milestone [name]` | Start next version: questions → research → requirements → roadmap |
@@ -518,7 +398,6 @@ You're never locked in. The system adapts.
 | `/gsd:progress` | Where am I? What's next? |
 | `/gsd:help` | Show all commands and usage guide |
 | `/gsd:update` | Update GSD with changelog preview |
-| `/gsd:join-discord` | Join the GSD Discord community |
 
 ### Brownfield
 
@@ -552,10 +431,8 @@ You're never locked in. The system adapts.
 | `/gsd:add-todo [desc]` | Capture idea for later |
 | `/gsd:check-todos` | List pending todos |
 | `/gsd:debug [desc]` | Systematic debugging with persistent state |
-| `/gsd:quick [--full]` | Execute ad-hoc task with GSD guarantees (`--full` adds plan-checking and verification) |
+| `/gsd:quick [--full]` | Execute ad-hoc task with GSD guarantees |
 | `/gsd:health [--repair]` | Validate `.planning/` directory integrity, auto-repair with `--repair` |
-
-<sup>¹ Contributed by reddit user OracleGreyBeard</sup>
 
 ---
 
@@ -662,69 +539,18 @@ This prevents Claude from reading these files entirely, regardless of what comma
 ## Troubleshooting
 
 **Commands not found after install?**
-- Restart your runtime to reload commands/skills
+- Restart Claude Code to reload commands
 - Verify files exist in `~/.claude/commands/gsd/` (global) or `./.claude/commands/gsd/` (local)
-- For Codex, verify skills exist in `~/.codex/skills/gsd-*/SKILL.md` (global) or `./.codex/skills/gsd-*/SKILL.md` (local)
 
 **Commands not working as expected?**
 - Run `/gsd:help` to verify installation
-- Re-run `npx get-shit-done-cc` to reinstall
+- Re-run `./install.sh`
 
-**Updating to the latest version?**
+**Re-installing after update:**
 ```bash
-npx get-shit-done-cc@latest
+git pull
+./install.sh
 ```
-
-**Using Docker or containerized environments?**
-
-If file reads fail with tilde paths (`~/.claude/...`), set `CLAUDE_CONFIG_DIR` before installing:
-```bash
-CLAUDE_CONFIG_DIR=/home/youruser/.claude npx get-shit-done-cc --global
-```
-This ensures absolute paths are used instead of `~` which may not expand correctly in containers.
-
-### Uninstalling
-
-To remove GSD completely:
-
-```bash
-# Global installs
-npx get-shit-done-cc --claude --global --uninstall
-npx get-shit-done-cc --opencode --global --uninstall
-npx get-shit-done-cc --codex --global --uninstall
-
-# Local installs (current project)
-npx get-shit-done-cc --claude --local --uninstall
-npx get-shit-done-cc --opencode --local --uninstall
-npx get-shit-done-cc --codex --local --uninstall
-```
-
-This removes all GSD commands, agents, hooks, and settings while preserving your other configurations.
-
----
-
-## Community Ports
-
-OpenCode, Gemini CLI, and Codex are now natively supported via `npx get-shit-done-cc`.
-
-These community ports pioneered multi-runtime support:
-
-| Project | Platform | Description |
-|---------|----------|-------------|
-| [gsd-opencode](https://github.com/rokicool/gsd-opencode) | OpenCode | Original OpenCode adaptation |
-| gsd-gemini (archived) | Gemini CLI | Original Gemini adaptation by uberfuzzy |
-
----
-
-## Star History
-
-<a href="https://star-history.com/#glittercowboy/get-shit-done&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=glittercowboy/get-shit-done&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=glittercowboy/get-shit-done&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=glittercowboy/get-shit-done&type=Date" />
- </picture>
-</a>
 
 ---
 
@@ -732,10 +558,4 @@ These community ports pioneered multi-runtime support:
 
 MIT License. See [LICENSE](LICENSE) for details.
 
----
-
-<div align="center">
-
-**Claude Code is powerful. GSD makes it reliable.**
-
-</div>
+Original project by [TÂCHES](https://github.com/glittercowboy/get-shit-done).
