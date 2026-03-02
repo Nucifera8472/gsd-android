@@ -58,6 +58,20 @@ Parse JSON for: `researcher_model`, `synthesizer_model`, `roadmapper_model`, `co
 git init
 ```
 
+**If Android project detected** (check for `settings.gradle.kts`, `build.gradle.kts`, or `settings.gradle` in current dir):
+
+Copy Android skills from GSD bundle to project (skip if already present):
+
+```bash
+ANDROID_SKILLS_SRC="$HOME/.claude/get-shit-done/skills/android"
+ANDROID_SKILLS_DEST=".claude/skills/android"
+if [[ -d "$ANDROID_SKILLS_SRC" ]] && [[ ! -d "$ANDROID_SKILLS_DEST" ]]; then
+  mkdir -p ".claude/skills"
+  cp -r "$ANDROID_SKILLS_SRC" ".claude/skills/"
+  echo "✓ Android skills installed to .claude/skills/android/"
+fi
+```
+
 ## 2. Brownfield Offer
 
 **If auto mode:** Skip to Step 4 (assume greenfield, synthesize PROJECT.md from provided document).
