@@ -161,13 +161,15 @@ Every task has four required fields:
 
 ```xml
 <verify>
-  <automated>pytest tests/test_module.py::test_behavior -x</automated>
+  <automated>./gradlew testDebugUnitTest --tests="com.example.MyTest"</automated>
 </verify>
 ```
 
 - Good: Specific automated command that runs in < 60 seconds
 - Bad: "It works", "Looks good", manual-only verification
-- Simple format also accepted: `npm test` passes, `curl -X POST /api/auth/login` returns 200
+- Android: `./gradlew testDebugUnitTest --tests="..."` | `./gradlew compileDebugKotlin`
+- Python: `pytest tests/test_module.py::test_behavior -x`
+- Web: `npm test` | `curl -X POST /api/auth/login` returns 200
 
 **Nyquist Rule:** Every `<verify>` must include an `<automated>` command. If no test exists yet, set `<automated>MISSING — Wave 0 must create {test_file} first</automated>` and create a Wave 0 task that generates the test scaffold.
 
@@ -214,11 +216,11 @@ This prevents the "scavenger hunt" anti-pattern where executors explore the code
 
 | TOO VAGUE | JUST RIGHT |
 |-----------|------------|
-| "Add authentication" | "Add JWT auth with refresh rotation using jose library, store in httpOnly cookie, 15min access / 7day refresh" |
-| "Create the API" | "Create POST /api/projects endpoint accepting {name, description}, validates name length 3-50 chars, returns 201 with project object" |
-| "Style the dashboard" | "Add Tailwind classes to Dashboard.tsx: grid layout (3 cols on lg, 1 on mobile), card shadows, hover states on action buttons" |
-| "Handle errors" | "Wrap API calls in try/catch, return {error: string} on 4xx/5xx, show toast via sonner on client" |
-| "Set up the database" | "Add User and Project models to schema.prisma with UUID ids, email unique constraint, createdAt/updatedAt timestamps, run prisma db push" |
+| "Add authentication" | "Add Google Sign-In via Firebase Auth. Create AuthViewModel with `signIn()` / `signOut()` methods exposing `AuthUiState` StateFlow. Wire to LoginScreen Composable via `hiltViewModel()`." |
+| "Create the ViewModel" | "Create `FeedViewModel` with `uiState: StateFlow<FeedUiState>` (Loading/Success/Error). Inject `FeedRepository`. Fetch first page in `init {}` via `viewModelScope.launch`." |
+| "Style the screen" | "Apply Material 3 to `FeedScreen`: `LazyColumn` with 16dp padding, `ElevatedCard` per item with `clip(RoundedCornerShape(12.dp))`, `AsyncImage` via Coil for thumbnails." |
+| "Handle errors" | "Wrap repository calls in `runCatching`. On failure emit `FeedUiState.Error(e.message)`. Show `Snackbar` in Composable via `SnackbarHostState` when `uiState is Error`." |
+| "Set up the database" | "Create Room `@Entity` `FeedItem` with `@PrimaryKey val id: String`, `val title: String`, `val createdAt: Long`. Add `@Dao` `FeedDao` with `@Query`, `@Insert(onConflict = REPLACE)`. Register in `AppDatabase`." |
 
 **Test:** Could a different Claude instance execute without asking clarifying questions? If not, add specificity.
 
@@ -239,14 +241,14 @@ This prevents the "scavenger hunt" anti-pattern where executors explore the code
 ```xml
 <task type="auto" tdd="true">
   <name>Task: [name]</name>
-  <files>src/feature.ts, src/feature.test.ts</files>
+  <files>app/src/main/.../Feature.kt, app/src/test/.../FeatureTest.kt</files>
   <behavior>
     - Test 1: [expected behavior]
     - Test 2: [edge case]
   </behavior>
   <action>[Implementation after tests pass]</action>
   <verify>
-    <automated>npm test -- --filter=feature</automated>
+    <automated>./gradlew testDebugUnitTest --tests="com.example.FeatureTest"</automated>
   </verify>
   <done>[Criteria]</done>
 </task>

@@ -73,9 +73,12 @@ The established libraries/tools for this domain:
 
 **Installation:**
 ```bash
-npm install [packages]
-# or
-yarn add [packages]
+# Gradle (Android/Kotlin) — add to build.gradle.kts:
+implementation("[group]:[artifact]:[version]")
+testImplementation("[group]:[test-artifact]:[version]")
+
+# npm / yarn (web):
+# npm install [packages]
 ```
 </standard_stack>
 
@@ -94,7 +97,7 @@ src/
 **What:** [description]
 **When to use:** [conditions]
 **Example:**
-```typescript
+```kotlin
 // [code example from Context7/official docs]
 ```
 
@@ -102,7 +105,7 @@ src/
 **What:** [description]
 **When to use:** [conditions]
 **Example:**
-```typescript
+```kotlin
 // [code example]
 ```
 
@@ -153,19 +156,19 @@ Problems that look simple but have existing solutions:
 Verified patterns from official sources:
 
 ### [Common Operation 1]
-```typescript
+```kotlin
 // Source: [Context7/official docs URL]
 [code]
 ```
 
 ### [Common Operation 2]
-```typescript
+```kotlin
 // Source: [Context7/official docs URL]
 [code]
 ```
 
 ### [Common Operation 3]
-```typescript
+```kotlin
 // Source: [Context7/official docs URL]
 [code]
 ```
@@ -249,20 +252,20 @@ Things that couldn't be fully resolved:
 ## Good Example
 
 ```markdown
-# Phase 3: 3D City Driving - Research
+# Phase 2: Feed Screen - Research
 
-**Researched:** 2025-01-20
-**Domain:** Three.js 3D web game with driving mechanics
+**Researched:** 2025-03-01
+**Domain:** Android Jetpack Compose + ViewModel + Kotlin Coroutines
 **Confidence:** HIGH
 
 <research_summary>
 ## Summary
 
-Researched the Three.js ecosystem for building a 3D city driving game. The standard approach uses Three.js with React Three Fiber for component architecture, Rapier for physics, and drei for common helpers.
+Researched the Android Jetpack Compose ecosystem for building a paginated feed screen. The standard approach uses ViewModel for state hoisting, StateFlow/UiState for unidirectional data flow, and Paging 3 for paginated list loading.
 
-Key finding: Don't hand-roll physics or collision detection. Rapier (via @react-three/rapier) handles vehicle physics, terrain collision, and city object interactions efficiently. Custom physics code leads to bugs and performance issues.
+Key finding: Don't hand-roll pagination or image loading. Paging 3 (via `androidx.paging:paging-compose`) handles load states, retry, and append natively. Coil handles async image loading with caching and Compose integration.
 
-**Primary recommendation:** Use R3F + Rapier + drei stack. Start with vehicle controller from drei, add Rapier vehicle physics, build city with instanced meshes for performance.
+**Primary recommendation:** ViewModel + StateFlow UiState + LazyColumn + Paging3 + Coil. Hoist all state to ViewModel; Composables are pure rendering functions.
 </research_summary>
 
 <standard_stack>
@@ -271,29 +274,43 @@ Key finding: Don't hand-roll physics or collision detection. Rapier (via @react-
 ### Core
 | Library | Version | Purpose | Why Standard |
 |---------|---------|---------|--------------|
-| three | 0.160.0 | 3D rendering | The standard for web 3D |
-| @react-three/fiber | 8.15.0 | React renderer for Three.js | Declarative 3D, better DX |
-| @react-three/drei | 9.92.0 | Helpers and abstractions | Solves common problems |
-| @react-three/rapier | 1.2.1 | Physics engine bindings | Best physics for R3F |
+| androidx.lifecycle:lifecycle-viewmodel-compose | 2.8.x | ViewModel in Compose | Official Jetpack, survives recomposition |
+| androidx.paging:paging-compose | 3.3.x | Paginated lists | Official Jetpack, handles all load states |
+| io.coil-kt:coil-compose | 2.7.x | Async image loading | Compose-first, Coroutine-native |
+| androidx.compose.material3:material3 | 1.3.x | UI components | Material You, official Google |
 
 ### Supporting
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
-| @react-three/postprocessing | 2.16.0 | Visual effects | Bloom, DOF, motion blur |
-| leva | 0.9.35 | Debug UI | Tweaking parameters |
-| zustand | 4.4.7 | State management | Game state, UI state |
-| use-sound | 4.0.1 | Audio | Engine sounds, ambient |
+| com.squareup.retrofit2:retrofit | 2.11.x | HTTP client | Default Android; declarative API interfaces |
+| org.jetbrains.kotlinx:kotlinx-serialization-json | 1.7.x | JSON parsing | Official Kotlin, Multiplatform |
+| io.insert-koin:koin-android + koin-androidx-compose | 4.x | DI | Multiplatform-ready, no annotation processor |
+| androidx.datastore:datastore-preferences | 1.2.x | Key-value persistence | Coroutine-native replacement for SharedPreferences |
 
 ### Alternatives Considered
 | Instead of | Could Use | Tradeoff |
 |------------|-----------|----------|
-| Rapier | Cannon.js | Cannon simpler but less performant for vehicles |
-| R3F | Vanilla Three | Vanilla if no React, but R3F DX is much better |
-| drei | Custom helpers | drei is battle-tested, don't reinvent |
+| Paging 3 | Manual list + offset | Manual is simpler for ≤50 items, Paging3 for infinite scroll |
+| Coil | Glide | Glide has View system bias; Coil is Coroutine-native |
+| StateFlow | LiveData | LiveData is lifecycle-aware but StateFlow works better with Compose |
+| Koin | Hilt | Hilt has compile-time DI verification; Koin is runtime but works on CMP |
+| Retrofit | Ktor | Ktor is Multiplatform, coroutine-native — prefer when CMP migration is planned |
 
 **Installation:**
-```bash
-npm install three @react-three/fiber @react-three/drei @react-three/rapier zustand
+```kotlin
+// build.gradle.kts (app module)
+implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.x")
+implementation("androidx.paging:paging-compose:3.3.x")
+implementation("io.coil-kt.coil3:coil-compose:3.x")           // Coil 3: Multiplatform
+implementation("androidx.compose.material3:material3:1.3.x")
+implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.x")
+implementation("com.squareup.retrofit2:retrofit:2.11.x")
+implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")
+implementation("io.insert-koin:koin-android:4.x")
+// CMP alternative: replace Retrofit with io.ktor:ktor-client-okhttp:3.x (swap engine per platform)
+implementation("io.insert-koin:koin-androidx-compose:4.x")
+testImplementation("junit:junit:4.13.2")
+testImplementation("io.mockk:mockk:1.13.x")
 ```
 </standard_stack>
 
@@ -302,75 +319,69 @@ npm install three @react-three/fiber @react-three/drei @react-three/rapier zusta
 
 ### Recommended Project Structure
 ```
-src/
-├── components/
-│   ├── Vehicle/          # Player car with physics
-│   ├── City/             # City generation and buildings
-│   ├── Road/             # Road network
-│   └── Environment/      # Sky, lighting, fog
-├── hooks/
-│   ├── useVehicleControls.ts
-│   └── useGameState.ts
-├── stores/
-│   └── gameStore.ts      # Zustand state
-└── utils/
-    └── cityGenerator.ts  # Procedural generation helpers
+feature/feed/
+├── data/
+│   ├── FeedRepository.kt         # Data source abstraction
+│   └── FeedPagingSource.kt       # Paging 3 source
+├── domain/
+│   └── FeedItem.kt               # Domain model
+├── ui/
+│   ├── FeedScreen.kt             # Composable entry point
+│   ├── FeedViewModel.kt          # State + business logic
+│   ├── FeedUiState.kt            # Sealed UiState
+│   └── components/
+│       └── FeedItemCard.kt       # Item composable
+└── FeedModule.kt                 # Hilt module
 ```
 
-### Pattern 1: Vehicle with Rapier Physics
-**What:** Use RigidBody with vehicle-specific settings, not custom physics
-**When to use:** Any ground vehicle
+### Pattern 1: UiState as Sealed Class
+**What:** Model all screen states explicitly; ViewModel exposes StateFlow
+**When to use:** Any screen with loading/error/success states
 **Example:**
-```typescript
-// Source: @react-three/rapier docs
-import { RigidBody, useRapier } from '@react-three/rapier'
+```kotlin
+// Source: Context7(/google/architecture-components)
+sealed interface FeedUiState {
+    data object Loading : FeedUiState
+    data class Success(val items: LazyPagingItems<FeedItem>) : FeedUiState
+    data class Error(val message: String) : FeedUiState
+}
 
-function Vehicle() {
-  const rigidBody = useRef()
-
-  return (
-    <RigidBody
-      ref={rigidBody}
-      type="dynamic"
-      colliders="hull"
-      mass={1500}
-      linearDamping={0.5}
-      angularDamping={0.5}
-    >
-      <mesh>
-        <boxGeometry args={[2, 1, 4]} />
-        <meshStandardMaterial />
-      </mesh>
-    </RigidBody>
-  )
+class FeedViewModel @Inject constructor(
+    private val repository: FeedRepository
+) : ViewModel() {
+    val uiState: StateFlow<FeedUiState> = repository
+        .getFeedPager()
+        .flow
+        .cachedIn(viewModelScope)
+        .map { FeedUiState.Success(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FeedUiState.Loading)
 }
 ```
 
-### Pattern 2: Instanced Meshes for City
-**What:** Use InstancedMesh for repeated objects (buildings, trees, props)
-**When to use:** >100 similar objects
+### Pattern 2: Stateless Composables
+**What:** Composables receive state and callbacks; no internal state
+**When to use:** All production Composables (enables preview + testing)
 **Example:**
-```typescript
-// Source: drei docs
-import { Instances, Instance } from '@react-three/drei'
-
-function Buildings({ positions }) {
-  return (
-    <Instances limit={1000}>
-      <boxGeometry />
-      <meshStandardMaterial />
-      {positions.map((pos, i) => (
-        <Instance key={i} position={pos} scale={[1, Math.random() * 5 + 1, 1]} />
-      ))}
-    </Instances>
-  )
+```kotlin
+// Source: Context7(/google/compose-samples)
+@Composable
+fun FeedScreen(
+    uiState: FeedUiState,
+    onItemClick: (FeedItem) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    when (uiState) {
+        is FeedUiState.Loading -> CircularProgressIndicator()
+        is FeedUiState.Error -> ErrorView(message = uiState.message)
+        is FeedUiState.Success -> FeedList(items = uiState.items, onItemClick = onItemClick)
+    }
 }
 ```
 
 ### Anti-Patterns to Avoid
-- **Creating meshes in render loop:** Create once, update transforms only
-- **Not using InstancedMesh:** Individual meshes for buildings kills performance
-- **Custom physics math:** Rapier handles it better, every time
+- **ViewModel in Composable:** Never pass ViewModel into child Composables — pass state + lambdas
+- **`remember` for business state:** `remember` is UI-only (scroll position, animation). Business state belongs in ViewModel
+- **LaunchedEffect for data fetching:** Fetch in ViewModel init/events, not Composable lifecycle
 </architecture_patterns>
 
 <dont_hand_roll>
@@ -378,82 +389,82 @@ function Buildings({ positions }) {
 
 | Problem | Don't Build | Use Instead | Why |
 |---------|-------------|-------------|-----|
-| Vehicle physics | Custom velocity/acceleration | Rapier RigidBody | Wheel friction, suspension, collisions are complex |
-| Collision detection | Raycasting everything | Rapier colliders | Performance, edge cases, tunneling |
-| Camera follow | Manual lerp | drei CameraControls or custom with useFrame | Smooth interpolation, bounds |
-| City generation | Pure random placement | Grid-based with noise for variation | Random looks wrong, grid is predictable |
-| LOD | Manual distance checks | drei <Detailed> | Handles transitions, hysteresis |
+| Pagination | Manual offset+limit | Paging 3 | Load states, retry, append, prepend all handled |
+| Image loading | Manual Bitmap/Coroutine | Coil 3 | Disk cache, memory cache, placeholder, error states; Multiplatform |
+| DI | Manual factories | Koin 4 | Less boilerplate, Multiplatform-ready, ViewModel integration |
+| Navigation | Manual backstack | Navigation 3 | Complete API overhaul of Nav 2, typed routes, CMP-compatible (alpha — check stability) |
+| HTTP client | Manual OkHttp wiring | Retrofit | Declarative API interfaces, kotlinx-serialization adapter; use Ktor for CMP |
+| Key-value persistence | SharedPreferences | DataStore Preferences | SharedPreferences blocks main thread, not coroutine-safe; DataStore is Flow-based and handles migrations |
 
-**Key insight:** 3D game development has 40+ years of solved problems. Rapier implements proper physics simulation. drei implements proper 3D helpers. Fighting these leads to bugs that look like "game feel" issues but are actually physics edge cases.
+**Key insight:** The Kotlin/Android ecosystem has solved these problems at scale. Custom pagination logic breaks on config change + process death; Paging 3 doesn't.
 </dont_hand_roll>
 
 <common_pitfalls>
 ## Common Pitfalls
 
-### Pitfall 1: Physics Tunneling
-**What goes wrong:** Fast objects pass through walls
-**Why it happens:** Default physics step too large for velocity
-**How to avoid:** Use CCD (Continuous Collision Detection) in Rapier
-**Warning signs:** Objects randomly appearing outside buildings
+### Pitfall 1: State Loss on Config Change
+**What goes wrong:** User rotates device, list scrolls to top, data reloads
+**Why it happens:** ViewModel created per Activity instance (before Compose era)
+**How to avoid:** Always use `viewModel()` / `hiltViewModel()` in Composable — never create ViewModel manually
+**Warning signs:** `remember { MyViewModel() }` anywhere in codebase
 
-### Pitfall 2: Performance Death by Draw Calls
-**What goes wrong:** Game stutters with many buildings
-**Why it happens:** Each mesh = 1 draw call, hundreds of buildings = hundreds of calls
-**How to avoid:** InstancedMesh for similar objects, merge static geometry
-**Warning signs:** GPU bound, low FPS despite simple scene
+### Pitfall 2: Recomposition Storms
+**What goes wrong:** Entire list recomposes on single item update
+**Why it happens:** Unstable lambda references or missing `key` in LazyColumn
+**How to avoid:** Use `key` param in `items()`, extract item Composables to stable functions, use `@Stable` for data classes
+**Warning signs:** CPU spikes during scroll in Layout Inspector
 
-### Pitfall 3: Vehicle "Floaty" Feel
-**What goes wrong:** Car doesn't feel grounded
-**Why it happens:** Missing proper wheel/suspension simulation
-**How to avoid:** Use Rapier vehicle controller or tune mass/damping carefully
-**Warning signs:** Car bounces oddly, doesn't grip corners
+### Pitfall 3: `collectAsState` on Cold Flow
+**What goes wrong:** Flow restarts on each recomposition, duplicate API calls
+**Why it happens:** `collectAsState` restarts cold flows per composition
+**How to avoid:** Use `stateIn(WhileSubscribed(5000))` in ViewModel to share hot state
+**Warning signs:** Multiple identical API calls in network logs
+
+### Pitfall 4: `List` / `Set` in State Data Classes
+**What goes wrong:** Recomposition storms — Compose recomposes subtrees even when list content hasn't changed
+**Why it happens:** Kotlin `List` is inferred as unstable by the Compose compiler; stability is not inherited from type parameters
+**How to avoid:** Use `ImmutableList`/`ImmutableSet` from `org.jetbrains.kotlinx:kotlinx-collections-immutable`; annotate state data classes with `@Immutable` (all fields truly immutable) or `@Stable` (mutable but changes are Compose-notified); these annotations work alongside `ImmutableList` — both are needed since the compiler won't auto-detect stability through the collection wrapper; alternatively configure Compose compiler stability via `composeCompiler { stabilityConfigurationFile }` to whitelist known-stable types
+**Warning signs:** Layout Inspector shows unexpected recompositions; data class with `List` field and no `@Immutable`/`@Stable`; `mutableListOf()` used directly in UiState
 </common_pitfalls>
 
 <code_examples>
 ## Code Examples
 
-### Basic R3F + Rapier Setup
-```typescript
-// Source: @react-three/rapier getting started
-import { Canvas } from '@react-three/fiber'
-import { Physics } from '@react-three/rapier'
+### ViewModel with Paging 3
+```kotlin
+// Source: Context7(/google/architecture-components)
+@HiltViewModel
+class FeedViewModel @Inject constructor(
+    private val repository: FeedRepository
+) : ViewModel() {
 
-function Game() {
-  return (
-    <Canvas>
-      <Physics gravity={[0, -9.81, 0]}>
-        <Vehicle />
-        <City />
-        <Ground />
-      </Physics>
-    </Canvas>
-  )
+    val feedItems = repository.getFeedPager()
+        .flow
+        .cachedIn(viewModelScope)
 }
 ```
 
-### Vehicle Controls Hook
-```typescript
-// Source: Community pattern, verified with drei docs
-import { useFrame } from '@react-three/fiber'
-import { useKeyboardControls } from '@react-three/drei'
+### Collect Paging Flow in Composable
+```kotlin
+// Source: Context7(/google/architecture-components)
+@Composable
+fun FeedScreen(viewModel: FeedViewModel = hiltViewModel()) {
+    val items = viewModel.feedItems.collectAsLazyPagingItems()
 
-function useVehicleControls(rigidBodyRef) {
-  const [, getKeys] = useKeyboardControls()
-
-  useFrame(() => {
-    const { forward, back, left, right } = getKeys()
-    const body = rigidBodyRef.current
-    if (!body) return
-
-    const impulse = { x: 0, y: 0, z: 0 }
-    if (forward) impulse.z -= 10
-    if (back) impulse.z += 5
-
-    body.applyImpulse(impulse, true)
-
-    if (left) body.applyTorqueImpulse({ x: 0, y: 2, z: 0 }, true)
-    if (right) body.applyTorqueImpulse({ x: 0, y: -2, z: 0 }, true)
-  })
+    LazyColumn {
+        items(count = items.itemCount, key = { items[it]?.id ?: it }) { index ->
+            items[index]?.let { item ->
+                FeedItemCard(item = item)
+            }
+        }
+        item {
+            when (items.loadState.append) {
+                is LoadState.Loading -> CircularProgressIndicator()
+                is LoadState.Error -> RetryButton(onClick = { items.retry() })
+                else -> Unit
+            }
+        }
+    }
 }
 ```
 </code_examples>
@@ -463,30 +474,38 @@ function useVehicleControls(rigidBodyRef) {
 
 | Old Approach | Current Approach | When Changed | Impact |
 |--------------|------------------|--------------|--------|
-| cannon-es | Rapier | 2023 | Rapier is faster, better maintained |
-| vanilla Three.js | React Three Fiber | 2020+ | R3F is now standard for React apps |
-| Manual InstancedMesh | drei <Instances> | 2022 | Simpler API, handles updates |
+| LiveData | StateFlow + collectAsStateWithLifecycle | 2023 | Coroutine-native, no Observer boilerplate |
+| XML layouts | Jetpack Compose | 2021-present | Declarative, less code, better previews |
+| Glide / Coil 2 | Coil 3 | 2024 | Multiplatform, new artifact ID (`io.coil-kt.coil3`) |
+| Dagger 2 / Hilt | Koin 4 | 2024 | Multiplatform-ready, no KAPT/KSP annotation processor |
+| Navigation Compose 2 | Navigation 3 | 2025 | Complete API overhaul, typed routes, CMP-compatible (check alpha status) |
+| Retrofit + Moshi | Ktor + kotlinx-serialization | 2023+ | Fully Multiplatform, coroutine-native, official Kotlin |
 
 **New tools/patterns to consider:**
-- **WebGPU:** Coming but not production-ready for games yet (2025)
-- **drei Gltf helpers:** <useGLTF.preload> for loading screens
+- **Baseline Profiles:** Compile critical paths at install time — 30-40% faster cold start
+- **`@Stable` / `@Immutable` + `ImmutableList`:** Annotate state data classes AND use `ImmutableList`/`ImmutableSet` — both required for Compose to skip recomposition correctly
+- **Compose compiler stability config:** `composeCompiler { stabilityConfigurationFile }` to whitelist third-party stable types without annotation changes
 
 **Deprecated/outdated:**
-- **cannon.js (original):** Use cannon-es fork or better, Rapier
-- **Manual raycasting for physics:** Just use Rapier colliders
+- **AsyncListDiffer / ListAdapter:** Use Paging 3 or `LazyColumn` directly
+- **Fragment-based navigation for all-Compose apps:** Use Navigation 3
+- **`mutableListOf()` / `List` in UiState:** Use `persistentListOf()` / `ImmutableList` instead
+- **SharedPreferences:** Use DataStore Preferences — SharedPreferences blocks the main thread and has no coroutine support
 </sota_updates>
 
 <sources>
 ## Sources
 
 ### Primary (HIGH confidence)
-- /pmndrs/react-three-fiber - getting started, hooks, performance
-- /pmndrs/drei - instances, controls, helpers
-- /dimforge/rapier-js - physics setup, vehicle physics
+- /google/architecture-components - UiState patterns, ViewModel, Paging 3
+- /coil-kt/coil - Coil 3 Compose + Multiplatform integration
+- /google/compose-samples - stateless Composable patterns
+- /InsertKoinIO/koin - Koin 4 Android + Compose integration
+- /ktorio/ktor - Ktor 3 client + kotlinx-serialization
 
 ### Secondary (MEDIUM confidence)
-- Three.js discourse "city driving game" threads - verified patterns against docs
-- R3F examples repository - verified code works
+- /android/nowinandroid - verified patterns match docs
+- Navigation 3 docs - alpha API; verify before pinning
 
 ### Tertiary (LOW confidence - needs validation)
 - None - all findings verified
@@ -496,25 +515,26 @@ function useVehicleControls(rigidBodyRef) {
 ## Metadata
 
 **Research scope:**
-- Core technology: Three.js + React Three Fiber
-- Ecosystem: Rapier, drei, zustand
-- Patterns: Vehicle physics, instancing, city generation
-- Pitfalls: Performance, physics, feel
+- Core technology: Jetpack Compose + ViewModel + Paging 3
+- Ecosystem: Coil 3, Koin 4, Ktor, kotlinx-serialization, Material 3, Navigation 3
+- Patterns: UiState, stateless Composables, Paging, ImmutableList stability
+- Pitfalls: Config change, recomposition, cold flows, List instability
 
 **Confidence breakdown:**
-- Standard stack: HIGH - verified with Context7, widely used
-- Architecture: HIGH - from official examples
-- Pitfalls: HIGH - documented in discourse, verified in docs
+- Standard stack: HIGH - verified with Context7, official Jetpack docs
+- Architecture: HIGH - from Context7(/google/architecture-components) and NiA sample
+- Pitfalls: HIGH - documented in official guides
 - Code examples: HIGH - from Context7/official sources
+- Navigation 3: MEDIUM - API still stabilizing (alpha/beta); verify current stability status
 
-**Research date:** 2025-01-20
-**Valid until:** 2025-02-20 (30 days - R3F ecosystem stable)
+**Research date:** 2025-03-01
+**Valid until:** 2025-06-01 (90 days - Jetpack stable; Navigation 3: re-verify sooner)
 </metadata>
 
 ---
 
-*Phase: 03-city-driving*
-*Research completed: 2025-01-20*
+*Phase: 02-feed-screen*
+*Research completed: 2025-03-01*
 *Ready for planning: yes*
 ```
 

@@ -173,11 +173,17 @@ For each artifact in result:
 **For wiring verification (Level 3)**, check imports/usage manually for artifacts that pass Levels 1-2:
 
 ```bash
-# Import check
-grep -r "import.*$artifact_name" "${search_path:-src/}" --include="*.ts" --include="*.tsx" 2>/dev/null | wc -l
+# Detect project type first
+IS_ANDROID=$([ -f "build.gradle.kts" ] || [ -f "build.gradle" ] && echo "true" || echo "false")
 
-# Usage check (beyond imports)
-grep -r "$artifact_name" "${search_path:-src/}" --include="*.ts" --include="*.tsx" 2>/dev/null | grep -v "import" | wc -l
+# Kotlin/Android import check
+grep -r "import.*$artifact_name" "${search_path:-.}" --include="*.kt" 2>/dev/null | wc -l
+
+# Kotlin/Android usage check (beyond imports)
+grep -r "$artifact_name" "${search_path:-.}" --include="*.kt" 2>/dev/null | grep -v "^.*import " | wc -l
+
+# TypeScript/Web import check (for web projects)
+# grep -r "import.*$artifact_name" "${search_path:-src/}" --include="*.ts" --include="*.tsx" 2>/dev/null | wc -l
 ```
 
 **Wiring status:**
@@ -213,7 +219,49 @@ For each link:
 
 **Fallback patterns** (if must_haves.key_links not defined in PLAN):
 
-### Pattern: Component → API
+### Android/Kotlin Patterns
+
+#### Pattern: ViewModel → Repository
+
+```bash
+grep -E "repository\.$method|repo\.$method" "$viewmodel" 2>/dev/null
+grep -E "\.collect\{|\.collectLatest\{|\.value\s*=" "$viewmodel" 2>/dev/null
+```
+
+Status: WIRED (call + result collected into state) | PARTIAL (call, state not updated) | NOT_WIRED (no call)
+
+#### Pattern: ViewModel State → Composable
+
+```bash
+# StateFlow collected in Composable
+grep -E "collectAsState|collectAsStateWithLifecycle|hiltViewModel|viewModel\(\)" "$composable" 2>/dev/null
+# State actually rendered (not just stored)
+grep -E "uiState\.|state\." "$composable" 2>/dev/null | grep -v "val\s"
+```
+
+Status: WIRED (state collected + used in UI) | PARTIAL (collected, not rendered) | NOT_WIRED (no collection)
+
+#### Pattern: Repository → Data Source (Room/Retrofit)
+
+```bash
+grep -E "dao\.$method|api\.$method|@Query|@GET|@POST" "$repository" 2>/dev/null
+grep -E "return\s|emit\(|flow\s*\{" "$repository" 2>/dev/null
+```
+
+Status: WIRED (data source called + result returned/emitted) | STUB (hardcoded return) | NOT_WIRED (no data source call)
+
+#### Pattern: Composable → Navigation
+
+```bash
+grep -E "onNavigate|navController\.|NavHost|composable\(" "$screen" 2>/dev/null
+grep -E "navigate\(|popBackStack\(\)" "$screen" 2>/dev/null
+```
+
+Status: WIRED (navigate call present) | NOT_WIRED (no navigation)
+
+### Web Patterns (for web projects)
+
+#### Pattern: Component → API
 
 ```bash
 grep -E "fetch\(['\"].*$api_path|axios\.(get|post).*$api_path" "$component" 2>/dev/null
@@ -222,7 +270,7 @@ grep -A 5 "fetch\|axios" "$component" | grep -E "await|\.then|setData|setState" 
 
 Status: WIRED (call + response handling) | PARTIAL (call, no response use) | NOT_WIRED (no call)
 
-### Pattern: API → Database
+#### Pattern: API → Database
 
 ```bash
 grep -E "prisma\.$model|db\.$model|$model\.(find|create|update|delete)" "$route" 2>/dev/null
@@ -231,7 +279,7 @@ grep -E "return.*json.*\w+|res\.json\(\w+" "$route" 2>/dev/null
 
 Status: WIRED (query + result returned) | PARTIAL (query, static return) | NOT_WIRED (no query)
 
-### Pattern: Form → Handler
+#### Pattern: Form → Handler
 
 ```bash
 grep -E "onSubmit=\{|handleSubmit" "$component" 2>/dev/null
@@ -240,7 +288,7 @@ grep -A 10 "onSubmit.*=" "$component" | grep -E "fetch|axios|mutate|dispatch" 2>
 
 Status: WIRED (handler + API call) | STUB (only logs/preventDefault) | NOT_WIRED (no handler)
 
-### Pattern: State → Render
+#### Pattern: State → Render
 
 ```bash
 grep -E "useState.*$state_var|\[$state_var," "$component" 2>/dev/null
@@ -505,7 +553,51 @@ Automated checks passed. Awaiting human verification.
 
 <stub_detection_patterns>
 
-## React Component Stubs
+## Android/Kotlin Stubs
+
+```kotlin
+// RED FLAGS — Composable stubs:
+@Composable
+fun FeedScreen() {
+    Text("TODO")          // Placeholder text
+    Box {}                // Empty composable
+}
+
+// Empty ViewModel state (never updated):
+val uiState = MutableStateFlow<FeedUiState>(FeedUiState.Loading)
+// uiState never has .value = ... or .update { } calls
+
+// Repository stub (hardcoded data, no real source):
+override fun getFeed() = flowOf(emptyList<FeedItem>())
+override suspend fun getUser(id: String) = null
+
+// Wiring red flags:
+// ViewModel method exists but not called from Composable:
+fun loadFeed() { /* implemented */ }
+// But Composable never calls viewModel.loadFeed() or collects uiState
+
+// Navigation route registered but never navigated to:
+composable("detail/{id}") { DetailScreen() }
+// But no navigate("detail/$id") call anywhere
+```
+
+## Gradle Verification Commands
+
+```bash
+# Run unit tests (fast, no emulator needed)
+./gradlew testDebugUnitTest
+
+# Run lint
+./gradlew lintDebug
+
+# Check specific test class
+./gradlew testDebugUnitTest --tests="com.example.FeedViewModelTest"
+
+# Verify build compiles (catches type errors, missing imports)
+./gradlew compileDebugKotlin
+```
+
+## React Component Stubs (web projects)
 
 ```javascript
 // RED FLAGS:
@@ -521,7 +613,7 @@ onChange={() => console.log('clicked')}
 onSubmit={(e) => e.preventDefault()}  // Only prevents default
 ```
 
-## API Route Stubs
+## API Route Stubs (web projects)
 
 ```typescript
 // RED FLAGS:
@@ -534,7 +626,7 @@ export async function GET() {
 }
 ```
 
-## Wiring Red Flags
+## Wiring Red Flags (web projects)
 
 ```typescript
 // Fetch exists but response ignored:

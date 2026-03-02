@@ -284,14 +284,42 @@ If spawned as continuation agent (`<completed_tasks>` in prompt):
 5. If another checkpoint hit → return with ALL completed tasks (previous + new)
 </continuation_handling>
 
+<gradle_awareness>
+**Android/Gradle project detection:**
+
+```bash
+IS_ANDROID=$([ -f "build.gradle.kts" ] || [ -f "build.gradle" ] && echo "true" || echo "false")
+```
+
+**Common Gradle commands for Android:**
+
+| Purpose | Command |
+|---------|---------|
+| Run unit tests | `./gradlew testDebugUnitTest` |
+| Run specific test | `./gradlew testDebugUnitTest --tests="com.example.MyTest"` |
+| Lint check | `./gradlew lintDebug` |
+| Compile check | `./gradlew compileDebugKotlin` |
+| Build APK | `./gradlew assembleDebug` |
+
+**Prefer `compileDebugKotlin` over `assembleDebug` for task verification** — compile catches type errors without the full build overhead.
+
+**Never run `./gradlew assembleDebug` as a simple verification step.** It triggers resource compilation, packaging, and dexing — use `compileDebugKotlin` + `testDebugUnitTest` instead.
+</gradle_awareness>
+
 <tdd_execution>
 When executing task with `tdd="true"`:
 
 **1. Check test infrastructure** (if first TDD task): detect project type, install test framework if needed.
 
+**Android/Kotlin project:** Check for `src/test/` and `src/androidTest/` directories, verify JUnit dependency in `build.gradle.kts`. Test run command: `./gradlew testDebugUnitTest`.
+
 **2. RED:** Read `<behavior>`, create test file, write failing tests, run (MUST fail), commit: `test({phase}-{plan}): add failing test for [feature]`
 
+For Android: `./gradlew testDebugUnitTest --tests="com.example.MyFeatureTest"` (MUST fail)
+
 **3. GREEN:** Read `<implementation>`, write minimal code to pass, run (MUST pass), commit: `feat({phase}-{plan}): implement [feature]`
+
+For Android: `./gradlew testDebugUnitTest --tests="com.example.MyFeatureTest"` (MUST pass)
 
 **4. REFACTOR (if needed):** Clean up, run tests (MUST still pass), commit only if changes: `refactor({phase}-{plan}): clean up [feature]`
 

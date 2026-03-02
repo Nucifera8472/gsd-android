@@ -19,7 +19,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **AUTH-01**: User can sign up with email and password
 - [ ] **AUTH-02**: User receives email verification after signup
 - [ ] **AUTH-03**: User can reset password via email link
-- [ ] **AUTH-04**: User session persists across browser refresh
+- [ ] **AUTH-04**: User session persists across app restarts
 
 ### [Category 2]
 
@@ -144,7 +144,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 - [ ] **AUTH-01**: User can sign up with email and password
 - [ ] **AUTH-02**: User receives email verification after signup
 - [ ] **AUTH-03**: User can reset password via email link
-- [ ] **AUTH-04**: User session persists across browser refresh
+- [ ] **AUTH-04**: User session persists across app restarts
 
 ### Profiles
 
@@ -193,7 +193,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Real-time chat | High complexity, not core to community value |
 | Video posts | Storage/bandwidth costs, defer to v2+ |
 | OAuth login | Email/password sufficient for v1 |
-| Mobile app | Web-first, mobile later |
+| Tablet layout | Phone-first, tablet later |
 
 ## Traceability
 

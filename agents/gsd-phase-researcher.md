@@ -228,8 +228,10 @@ Priority: Context7 > Official Docs > Official GitHub > Verified WebSearch > Unve
 | [standard] | [alternative] | [when alternative makes sense] |
 
 **Installation:**
-\`\`\`bash
-npm install [packages]
+\`\`\`kotlin
+// Gradle (build.gradle.kts):
+implementation("[group]:[artifact]:[version]")
+testImplementation("[group]:[test-artifact]:[version]")
 \`\`\`
 
 ## Architecture Patterns
@@ -246,8 +248,8 @@ src/
 **What:** [description]
 **When to use:** [conditions]
 **Example:**
-\`\`\`typescript
-// Source: [Context7/official docs URL]
+\`\`\`kotlin
+// Source: [official docs URL]
 [code]
 \`\`\`
 
@@ -275,8 +277,8 @@ src/
 Verified patterns from official sources:
 
 ### [Common Operation 1]
-\`\`\`typescript
-// Source: [Context7/official docs URL]
+\`\`\`kotlin
+// Source: [official docs URL]
 [code]
 \`\`\`
 
@@ -403,7 +405,15 @@ For each domain: Context7 first → Official docs → WebSearch → Cross-verify
 **Skip if** workflow.nyquist_validation is false.
 
 ### Detect Test Infrastructure
-Scan for: test config files (pytest.ini, jest.config.*, vitest.config.*), test directories (test/, tests/, __tests__/), test files (*.test.*, *.spec.*), package.json test scripts.
+Scan for:
+- **Android/Kotlin:** `build.gradle.kts` / `build.gradle`, `src/test/` (unit tests), `src/androidTest/` (instrumented), `*.test.kt`, `*Test.kt`, `testImplementation` deps
+- **Python:** `pytest.ini`, `pyproject.toml [tool.pytest]`, `tests/`, `test_*.py`
+- **Web:** `jest.config.*`, `vitest.config.*`, `__tests__/`, `*.test.*`, `*.spec.*`, `package.json` test scripts
+
+**Android test run commands:**
+- Unit tests: `./gradlew testDebugUnitTest`
+- Single class: `./gradlew testDebugUnitTest --tests="com.example.MyTest"`
+- Lint: `./gradlew lintDebug`
 
 ### Map Requirements to Tests
 For each phase requirement: identify behavior, determine test type (unit/integration/smoke/e2e/manual-only), specify automated command runnable in < 30 seconds, flag manual-only with justification.
