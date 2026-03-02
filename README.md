@@ -141,6 +141,42 @@ Installs to `./.claude/` for testing modifications before contributing.
 
 </details>
 
+<details>
+<summary><strong>Using install.sh on Windows (no npm/npx required)</strong></summary>
+
+`install.sh` is a pure-bash alternative to the npx installer. On Windows, run it via **Git Bash** (bundled with Git for Windows) or **WSL**.
+
+**Git Bash**
+
+```bash
+# Open Git Bash, navigate to the repo, then:
+./install.sh              # global → C:\Users\<you>\.claude
+./install.sh --local      # local  → .\.claude in current directory
+./install.sh --uninstall  # remove GSD files
+```
+
+Git Bash maps `$HOME` to your Windows user folder (`C:\Users\<you>`), so `~/.claude` resolves correctly.
+
+**WSL (Windows Subsystem for Linux)**
+
+```bash
+# Inside a WSL terminal:
+bash install.sh --global
+# or, to install into your Windows .claude directory explicitly:
+bash install.sh --dir "/mnt/c/Users/<you>/.claude"
+```
+
+Use `--dir` when you need to target the Windows-side `.claude` folder from WSL.
+
+**Verify installation**
+
+Start Claude Code and run:
+```
+/gsd:help
+```
+
+</details>
+
 ### Recommended: Skip Permissions Mode
 
 GSD is designed for frictionless automation. Run Claude Code with:
